@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Standard mobile-first viewport configuration (360px base width) -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2e7d32">
+    <title>Germina — Nursery Dashboard</title>
+
+    <!-- PWA Manifest for "Add to Home Screen" installability -->
+    <link rel="manifest" href="/manifest.json">
+
+    <!-- Shared Germina mobile-first stylesheet -->
+    <link rel="stylesheet" href="/css/style.css">
+
+    <!-- Chart.js loaded via jsDelivr CDN for the 7-day microclimate trend graph -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body data-page="dashboard">
+
+    <!-- =====================================================================
+         OFFLINE STATUS BANNER
+         Automatically revealed by offline.js when navigator.onLine is false
+         ===================================================================== -->
+    <div id="offline-banner" class="offline-banner hidden" role="status">
+        📡 Offline Mode — Showing last cached nursery readings
+    </div>
+
+    <!-- =====================================================================
+         APP HEADER
+         Displays brand identity, tagline, and active Benguet nursery location
+         ===================================================================== -->
+    <header class="app-header">
+        <div class="header-top">
+            <div>
+                <h1 class="brand-title">🌱 GERMINA</h1>
+                <p class="brand-tagline">Your farm in your phone</p>
+            </div>
+            <span class="nursery-badge">La Trinidad 01</span>
+        </div>
+
+        <!-- Mode Switcher Toggle: Quick toggle between live telemetry & media prep -->
+        <nav class="mode-switcher" aria-label="Primary workflow mode">
+            <a href="/index.html" class="mode-tab active">Nursery Monitor</a>
+            <a href="/checklist.html" class="mode-tab">Cocopeat Prep</a>
+        </nav>
+    </header>
+
+    <!-- =====================================================================
+         MAIN DASHBOARD CONTENT CONTAINER
+         ===================================================================== -->
+    <main class="container">
+
+        <!-- 1. MICROCLIMATE STATUS BANNER
+             Dynamically styled (.status-green, .status-amber, .status-red)
+             by comparing latest readings against configured thresholds -->
+        <section id="status-banner" class="status-banner status-green" aria-live="polite">
+            <div class="status-icon" id="status-icon">✅</div>
+            <div class="status-content">
+                <h2 id="status-title">Optimal Microclimate</h2>
+                <p id="status-message">Loading greenhouse telemetry...</p>
+            </div>
+        </section>
+
+        <!-- 2. LIVE SENSOR METRICS (2x2 GRID)
+             Displays Temperature, Humidity, Soil Moisture, and Cocopeat EC -->
+        <section class="section-block" aria-label="Current sensor readings">
+            <div class="section-header-row">
+                <h3 class="section-title">Greenhouse Sensors</h3>
+                <span id="last-synced" class="sync-timestamp">Syncing...</span>
+            </div>
+
+            <div class="sensor-grid">
+                <!-- Temperature Card -->
+                <article class="sensor-card" id="card-temp">
+                    <div class="sensor-card-top">
+                        <span class="sensor-icon">🌡️</span>
+                        <span class="sensor-label">Temperature</span>
+                    </div>
+                    <div class="sensor-value-row">
+                        <span class="sensor-value" id="val-temperature">--</span>
+                        <span class="sensor-unit">°C</span>
+                    </div>
+                    <p class="sensor-target" id="target-temperature">Target: &lt; 27.0°C</p>
+                </article>
+
+                <!-- Relative Humidity Card -->
+                <article class="sensor-card" id="card-humidity">
+                    <div class="sensor-card-top">
+                        <span class="sensor-icon">💧</span>
+                        <span class="sensor-label">Humidity</span>
+                    </div>
+                    <div class="sensor-value-row">
+                        <span class="sensor-value" id="val-humidity">--</span>
+                        <span class="sensor-unit">%</span>
+                    </div>
+                    <p class="sensor-target" id="target-humidity">Target: &lt; 85%</p>
+                </article>
+
+                <!-- Tray Soil Moisture Card -->
+                <article class="sensor-card" id="card-moisture">
+                    <div class="sensor-card-top">
+                        <span class="sensor-icon">🪴</span>
+                        <span class="sensor-label">Tray Moisture</span>
+                    </div>
+                    <div class="sensor-value-row">
+                        <span class="sensor-value" id="val-moisture">--</span>
+                        <span class="sensor-unit">%</span>
+                    </div>
+                    <p class="sensor-target" id="target-moisture">Target: &gt; 35%</p>
+                </article>
+
+                <!-- Cocopeat Runoff EC Card -->
+                <article class="sensor-card" id="card-ec">
+                    <div class="sensor-card-top">
+                        <span class="sensor-icon">⚡</span>
+                        <span class="sensor-label">Cocopeat EC</span>
+                    </div>
+                    <div class="sensor-value-row">
+                        <span class="sensor-value" id="val-ec">--</span>
+                        <span class="sensor-unit">mS/cm</span>
+                    </div>
+                    <p class="sensor-target" id="target-ec">Wash Target: &lt; 0.50</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- 3. ACTIVE SEEDLING BATCH SUMMARY CARD
+             Shows current romaine batch progress, biological phase, and prep status -->
+        <section class="section-block" aria-label="Active seedling batch">
+            <div class="section-header-row">
+                <h3 class="section-title">Active Batch</h3>
+                <a href="/batches.html" class="text-link">All Batches →</a>
+            </div>
+
+            <div id="active-batch-card" class="card batch-summary-card">
+                <p class="muted-text">Loading active batch...</p>
+            </div>
+        </section>
+
+        <!-- 4. 7-DAY MICROCLIMATE TREND CHART
+             Chart.js dual-line chart tracking humidity (%) and temperature (°C) -->
+        <section class="section-block" aria-label="7-day microclimate trend">
+            <div class="section-header-row">
+                <h3 class="section-title">7-Day Microclimate Trend</h3>
+                <span class="badge-pill">Node GER-001</span>
+            </div>
+
+            <div class="card chart-card">
+                <div class="chart-wrapper">
+                    <canvas id="microclimate-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast feedback banner for user actions -->
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- =====================================================================
+         FIXED BOTTOM NAVIGATION BAR (4 EQUAL ITEMS)
+         Shared across all 4 PWA pages for thumb-friendly mobile navigation
+         ===================================================================== -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+        <a href="/index.html" class="nav-item active">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="/batches.html" class="nav-item">
+            <span class="nav-icon">🥬</span>
+            <span class="nav-label">Batches</span>
+        </a>
+        <a href="/checklist.html" class="nav-item">
+            <span class="nav-icon">✅</span>
+            <span class="nav-label">Media Prep</span>
+        </a>
+        <a href="/alerts.html" class="nav-item">
+            <span class="nav-icon">🔔</span>
+            <span class="nav-label">Alerts</span>
+        </a>
+    </nav>
+
+    <!-- Load main application entry point as an ES6 module -->
+    <script type="module" src="/js/app.js"></script>
+</body>
+</html>

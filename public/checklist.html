@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2e7d32">
+    <title>Germina — Media Preparation</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="checklist">
+
+    <!-- Offline banner informs user that checklist changes queue locally in localStorage -->
+    <div id="offline-banner" class="offline-banner hidden" role="status">
+        📡 Offline Mode — Checklist updates saved locally &amp; will auto-sync online
+    </div>
+
+    <!-- =====================================================================
+         HEADER & ACTIVE BATCH INFO PILL
+         ===================================================================== -->
+    <header class="app-header">
+        <div class="header-top">
+            <div>
+                <h1 class="brand-title">✅ Media Preparation</h1>
+                <p class="brand-tagline">9-Step Cocopeat &amp; Sowing Protocol</p>
+            </div>
+            <span id="batch-info-pill" class="nursery-badge">Loading...</span>
+        </div>
+
+        <!-- Overall Checklist Completion Progress Bar -->
+        <div class="header-progress">
+            <div class="progress-label-row">
+                <span id="checklist-progress-text">0 / 9 Steps Completed</span>
+                <span id="checklist-progress-pct">0%</span>
+            </div>
+            <div class="progress-track">
+                <div id="checklist-progress-bar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN CHECKLIST WORKFLOW (3 GROUPED SECTIONS)
+         Dynamically populated from GET /api/batches/{id}
+         ===================================================================== -->
+    <main class="container">
+
+        <!-- Optional batch selector if multiple batches exist -->
+        <div id="batch-selector-wrapper" class="card batch-selector-card hidden">
+            <label for="checklist-batch-select" class="small-label">Select Seedling Batch:</label>
+            <select id="checklist-batch-select"></select>
+        </div>
+
+        <!-- Section 1: Cocopeat Washing (Steps 1–3, includes EC salt test at Step 3) -->
+        <section class="checklist-section" aria-labelledby="sec-washing-title">
+            <div class="checklist-section-header">
+                <span class="step-group-badge">1</span>
+                <div>
+                    <h2 id="sec-washing-title">Cocopeat Washing</h2>
+                    <p class="muted-text">Removes excess sodium/potassium salts to prevent root burn</p>
+                </div>
+            </div>
+            <div id="steps-washing" class="checklist-items-container"></div>
+        </section>
+
+        <!-- Section 2: Mixing & Tray Filling (Steps 4–6) -->
+        <section class="checklist-section" aria-labelledby="sec-mixing-title">
+            <div class="checklist-section-header">
+                <span class="step-group-badge">2</span>
+                <div>
+                    <h2 id="sec-mixing-title">Mixing &amp; Tray Filling</h2>
+                    <p class="muted-text">Aeration and uniform cell compaction for root vigor</p>
+                </div>
+            </div>
+            <div id="steps-mixing" class="checklist-items-container"></div>
+        </section>
+
+        <!-- Section 3: Sowing & Germination Setup (Steps 7–9) -->
+        <section class="checklist-section" aria-labelledby="sec-sowing-title">
+            <div class="checklist-section-header">
+                <span class="step-group-badge">3</span>
+                <div>
+                    <h2 id="sec-sowing-title">Sowing &amp; Germination Setup</h2>
+                    <p class="muted-text">Seeding and microclimate dome setup for Days 1–4</p>
+                </div>
+            </div>
+            <div id="steps-sowing" class="checklist-items-container"></div>
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- Shared Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+        <a href="/index.html" class="nav-item">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="/batches.html" class="nav-item">
+            <span class="nav-icon">🥬</span>
+            <span class="nav-label">Batches</span>
+        </a>
+        <a href="/checklist.html" class="nav-item active">
+            <span class="nav-icon">✅</span>
+            <span class="nav-label">Media Prep</span>
+        </a>
+        <a href="/alerts.html" class="nav-item">
+            <span class="nav-icon">🔔</span>
+            <span class="nav-label">Alerts</span>
+        </a>
+    </nav>
+
+    <script type="module" src="/js/app.js"></script>
+</body>
+</html>

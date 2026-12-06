@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2e7d32">
+    <title>Germina — Alerts &amp; Settings</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="alerts">
+
+    <div id="offline-banner" class="offline-banner hidden" role="status">
+        📡 Offline Mode — Settings changes require an active connection
+    </div>
+
+    <!-- =====================================================================
+         PAGE HEADER
+         ===================================================================== -->
+    <header class="app-header">
+        <div class="header-top">
+            <div>
+                <h1 class="brand-title">🔔 Alerts &amp; Settings</h1>
+                <p class="brand-tagline">Notifications &amp; Greenhouse Thresholds</p>
+            </div>
+            <span id="unacked-badge" class="nursery-badge">0 New</span>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN ALERTS & SETTINGS CONTAINER
+         ===================================================================== -->
+    <main class="container">
+
+        <!-- 1. ALERT HISTORY FEED -->
+        <section class="section-block" aria-labelledby="alerts-history-heading">
+            <h2 id="alerts-history-heading" class="section-title">Alert History</h2>
+            <div id="alerts-list" class="alerts-list">
+                <div class="card">
+                    <p class="muted-text">Loading alerts...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. NOTIFICATION CHANNELS (FREEMIUM TIER DISPLAY)
+             Telegram is active in Free Tier; SMS & Community Hub show Coming Soon -->
+        <section class="section-block" aria-labelledby="channels-heading">
+            <h2 id="channels-heading" class="section-title">Notification Channels</h2>
+
+            <div class="card channel-list">
+                <!-- Free Tier: Telegram Bot -->
+                <div class="channel-row">
+                    <div class="channel-info">
+                        <strong>Telegram Bot Alerts</strong>
+                        <span class="muted-text">Instant mobile push alerts (Free Tier)</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-telegram-channel">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Premium Coming Soon: SMS Gateway -->
+                <div class="channel-row channel-disabled">
+                    <div class="channel-info">
+                        <div class="channel-title-row">
+                            <strong>SMS Text Alerts</strong>
+                            <span class="coming-soon-badge">COMING SOON — Premium Feature</span>
+                        </div>
+                        <span class="muted-text">Offline cellular SMS alerts without mobile data</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" disabled>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Premium Coming Soon: Farmer Community Hub -->
+                <div class="channel-row channel-disabled">
+                    <div class="channel-info">
+                        <div class="channel-title-row">
+                            <strong>Farmer Community Hub</strong>
+                            <span class="coming-soon-badge">COMING SOON — Premium Feature</span>
+                        </div>
+                        <span class="muted-text">Share Benguet crop advisories &amp; nursery benchmarks</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" disabled>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. THRESHOLD SETTINGS FORM -->
+        <section class="section-block" aria-labelledby="thresholds-heading">
+            <h2 id="thresholds-heading" class="section-title">Alert Thresholds</h2>
+
+            <form id="thresholds-form" class="card form-stack">
+                <div class="form-group">
+                    <label for="input-humidity-max">Humidity Alert Above (%)</label>
+                    <input type="number" step="0.5" id="input-humidity-max" name="humidity_threshold_max" value="85" required>
+                    <small class="form-hint">Recommended: 85% (prevents fungal damping-off)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-temp-max">Temperature Alert Above (°C)</label>
+                    <input type="number" step="0.5" id="input-temp-max" name="temperature_threshold_max" value="27" required>
+                    <small class="form-hint">Recommended: 27°C for Green Ice &amp; Salanova</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-moisture-min">Soil Moisture Alert Below (%)</label>
+                    <input type="number" step="0.5" id="input-moisture-min" name="soil_moisture_threshold_min" value="35" required>
+                    <small class="form-hint">Recommended: 35% minimum in 200-cell trays</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Save Thresholds</button>
+            </form>
+        </section>
+
+        <!-- 4. TELEGRAM BOT CONFIGURATION FORM -->
+        <section class="section-block" aria-labelledby="telegram-config-heading">
+            <h2 id="telegram-config-heading" class="section-title">Telegram Bot Setup</h2>
+
+            <form id="telegram-form" class="card form-stack">
+                <div class="form-group">
+                    <label for="input-bot-token">Telegram Bot Token</label>
+                    <input type="password" id="input-bot-token" name="bot_token" placeholder="Paste token from @BotFather">
+                    <small class="form-hint" id="token-status-hint">Stored securely on your nursery server.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-chat-id">Telegram Chat ID</label>
+                    <input type="text" id="input-chat-id" name="chat_id" placeholder="e.g., 123456789">
+                </div>
+
+                <div class="button-row">
+                    <button type="submit" class="btn btn-primary">Save Telegram</button>
+                    <button type="button" id="btn-test-alert" class="btn btn-secondary">Test Alert</button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- Shared Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+        <a href="/index.html" class="nav-item">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="/batches.html" class="nav-item">
+            <span class="nav-icon">🥬</span>
+            <span class="nav-label">Batches</span>
+        </a>
+        <a href="/checklist.html" class="nav-item">
+            <span class="nav-icon">✅</span>
+            <span class="nav-label">Media Prep</span>
+        </a>
+        <a href="/alerts.html" class="nav-item active">
+            <span class="nav-icon">🔔</span>
+            <span class="nav-label">Alerts</span>
+        </a>
+    </nav>
+
+    <script type="module" src="/js/app.js"></script>
+</body>
+</html>

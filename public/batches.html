@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2e7d32">
+    <title>Germina — My Batches</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="batches">
+
+    <!-- Offline status notification -->
+    <div id="offline-banner" class="offline-banner hidden" role="status">
+        📡 Offline Mode — Connect to internet to create new batches
+    </div>
+
+    <!-- =====================================================================
+         PAGE HEADER
+         ===================================================================== -->
+    <header class="app-header">
+        <div class="header-top">
+            <div>
+                <h1 class="brand-title">🥬 My Batches</h1>
+                <p class="brand-tagline">Romaine Lettuce Seedling Cohorts</p>
+            </div>
+            <button type="button" id="btn-open-batch-modal" class="btn btn-light">
+                + New Batch
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         BATCH LIST CONTAINER
+         Populated dynamically by app.js -> initBatches()
+         ===================================================================== -->
+    <main class="container">
+        <section id="batches-list" class="batch-list" aria-label="Seedling batches">
+            <div class="card">
+                <p class="muted-text">Loading batches...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         CREATE NEW BATCH MODAL OVERLAY
+         Allows farmers to start a new Green Ice or Salanova batch
+         ===================================================================== -->
+    <div id="batch-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-batch-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modal-batch-title">Create New Batch</h2>
+                <button type="button" id="btn-close-batch-modal" class="btn-icon-close" aria-label="Close modal">✕</button>
+            </div>
+
+            <form id="create-batch-form" class="form-stack">
+                <div class="form-group">
+                    <label for="batch-name">Batch Name</label>
+                    <input type="text" id="batch-name" name="name" placeholder="e.g., Batch #13" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="batch-variety">Lettuce Variety</label>
+                    <select id="batch-variety" name="variety" required>
+                        <option value="Green Ice">Green Ice (Romaine)</option>
+                        <option value="Salanova">Salanova (Multi-leaf)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="batch-trays">Number of Trays (200-cell)</label>
+                    <input type="number" id="batch-trays" name="tray_count" min="1" max="500" value="10" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="batch-sowing-date">Sowing Date</label>
+                    <input type="date" id="batch-sowing-date" name="sowing_date" required>
+                    <small class="form-hint">Transplant date is auto-calculated (+18 days).</small>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="btn-cancel-batch" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Batch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- Shared Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+        <a href="/index.html" class="nav-item">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="/batches.html" class="nav-item active">
+            <span class="nav-icon">🥬</span>
+            <span class="nav-label">Batches</span>
+        </a>
+        <a href="/checklist.html" class="nav-item">
+            <span class="nav-icon">✅</span>
+            <span class="nav-label">Media Prep</span>
+        </a>
+        <a href="/alerts.html" class="nav-item">
+            <span class="nav-icon">🔔</span>
+            <span class="nav-label">Alerts</span>
+        </a>
+    </nav>
+
+    <script type="module" src="/js/app.js"></script>
+</body>
+</html>
